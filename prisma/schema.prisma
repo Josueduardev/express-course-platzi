@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model users {
+  user_id       Int           @id @default(autoincrement())
+  username      String        @unique @db.VarChar(50)
+  email         String        @unique @db.VarChar(255)
+  password_hash String        @db.VarChar(255)
+  created_at    DateTime?     @default(now()) @db.Timestamptz(6)
+  last_login    DateTime?     @db.Timestamptz(6)
+  role          Role
+  appointments  Appointment[]
+}
+
+model Appointment {
+  id          Int       @id @default(autoincrement())
+  date        DateTime
+  user        users     @relation(fields: [userId], references: [user_id])
+  userId      Int
+  timeBlock   TimeBlock @relation(fields: [timeBlockId], references: [id])
+  timeBlockId Int
+}
+
+model TimeBlock {
+  id           Int           @id @default(autoincrement())
+  startTime    DateTime
+  endTime      DateTime
+  appointments Appointment[]
+}
